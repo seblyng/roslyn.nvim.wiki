@@ -40,3 +40,62 @@ vim.api.nvim_create_user_command("CSFixUsings", function()
     end)
 end, { desc = "Remove unnecessary using directives" })
 ```
+
+# Semantic tokens
+
+Neovim doesn't support semantic tokens for the full buffer. It only supports it for a range as of writing. This is possible to "hack" to make it work for the full buffer, making semantic tokens work. This is not a part of this plugin, but I am considering making this an opt-in. But for now, you can copy this method and call it from `on_attach`. I cannot guarantee that this works exactly as expected, as this is a hack
+
+```lua
+local function semantic_tokens(client)
+    -- NOTE: Super hacky... Don't know if I like that we set a random variable on the client
+    -- Seems to work though
+    if client.is_hacked then
+        return
+    end
+    client.is_hacked = true
+
+    -- let the runtime know the server can do semanticTokens/full now
+    client.server_capabilities = vim.tbl_deep_extend("force", client.server_capabilities, {
+        semanticTokensProvider = {
+            full = true,
+        },
+    })
+
+    -- monkey patch the request proxy
+    local request_inner = client.request
+    client.request = function(method, params, handler, req_bufnr)
+        if method ~= vim.lsp.protocol.Methods.textDocument_semanticTokens_full then
+            return request_inner(method, params, handler)
+        end
+
+        local function find_buf_by_uri(search_uri)
+            local bufs = vim.api.nvim_list_bufs()
+            for _, buf in ipairs(bufs) do
+                local name = vim.api.nvim_buf_get_name(buf)
+                local uri = "file://" .. name
+                if uri == search_uri then
+                    return buf
+                end
+            end
+        end
+
+        local target_bufnr = find_buf_by_uri(params.textDocument.uri)
+        local line_count = vim.api.nvim_buf_line_count(target_bufnr)
+        local last_line = vim.api.nvim_buf_get_lines(target_bufnr, line_count - 1, line_count, true)[1]
+
+        return request_inner("textDocument/semanticTokens/range", {
+            textDocument = params.textDocument,
+            range = {
+                ["start"] = {
+                    line = 0,
+                    character = 0,
+                },
+                ["end"] = {
+                    line = line_count - 1,
+                    character = string.len(last_line) - 1,
+                },
+            },
+        }, handler, req_bufnr)
+    end
+end
+```
