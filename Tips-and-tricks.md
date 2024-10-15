@@ -99,7 +99,7 @@ local function semantic_tokens(client)
 		local name = vim.api.nvim_buf_get_name(buf)
 		local uri = vim.fs.normalize("file://" .. name)
 		if uri == normalized_search_uri then
-			return buf
+		    return buf
 		end
 	    end
         end
