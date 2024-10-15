@@ -93,14 +93,15 @@ local function semantic_tokens(client)
         end
 
         local function find_buf_by_uri(search_uri)
-            local bufs = vim.api.nvim_list_bufs()
-            for _, buf in ipairs(bufs) do
-                local name = vim.api.nvim_buf_get_name(buf)
-                local uri = "file://" .. name
-                if uri == search_uri then
-                    return buf
-                end
-            end
+	    local bufs = vim.api.nvim_list_bufs()
+	    local normalized_search_uri = vim.fs.normalize(search_uri)
+	    for _, buf in ipairs(bufs) do
+		local name = vim.api.nvim_buf_get_name(buf)
+		local uri = vim.fs.normalize("file://" .. name)
+		if uri == normalized_search_uri then
+			return buf
+		end
+	    end
         end
 
         local target_bufnr = find_buf_by_uri(params.textDocument.uri)
