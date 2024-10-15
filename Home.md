@@ -1,8 +1,10 @@
+# Tips and tricks
+
 I ideally want this plugin to be pretty minimal, and mostly just a wrapper to start the roslyn server. I am not envisioning some big dev kit like vscode's plugin C# dev kit. I might add some custom handlers for the roslyn server, but I don't want to add everything.
 
 This will be a wiki with some tips and tricks that I will probably update if there is some requests that I don't want to add to this plugin, but instead think the users can add to their config if they want this
 
-# Diagnostic refresh
+## Diagnostic refresh
 
 Currently, the diagnostics doesn't appear before making some changes or going into insert mode. (I am not 100% which events triggers this). However, it is possible to retrieve them as often as you would like with something like this:
 
@@ -26,7 +28,7 @@ vim.api.nvim_create_autocmd({ "InsertLeave" }, {
 Just change the `InsertLeave` event to whichever events you would like
 
 
-# Remove unnecessary using directives
+## Remove unnecessary using directives
 
 This is already provided with the code actions if you have the cursor over the using statements. I therefore will not add a special command for this. If you however want this, you could do something like this:
 
@@ -65,7 +67,7 @@ vim.api.nvim_create_user_command("CSFixUsings", function()
 end, { desc = "Remove unnecessary using directives" })
 ```
 
-# Semantic tokens
+## Semantic tokens
 
 Neovim doesn't support semantic tokens for the full buffer. It only supports it for a range as of writing. This is possible to "hack" to make it work for the full buffer, making semantic tokens work. This is not a part of this plugin, but I am considering making this an opt-in. But for now, you can copy this method and call it from `on_attach`. I cannot guarantee that this works exactly as expected, as this is a hack. There is multiple snippets here: https://github.com/seblj/roslyn.nvim/issues/11 in case this example does not work as expected
 
