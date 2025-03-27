@@ -73,7 +73,7 @@ Neovim doesn't support semantic tokens for the full buffer. It only supports it 
 
 Use the snippet relevant for your neovim version
 
-## NVIM 0.11+
+### NVIM 0.11+
 
 ```lua
 --- @param client vim.lsp.Client the LSP client
@@ -120,7 +120,7 @@ local function monkey_patch_semantic_tokens(client)
 end
 ```
 
-## NVIM 0.10
+### NVIM 0.10
 
 ```lua
 local function monkey_patch_semantic_tokens(client)
