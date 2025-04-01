@@ -6,7 +6,7 @@ This will be a wiki with some tips and tricks that I will probably update if the
 
 ## Diagnostic refresh
 
-Currently, the diagnostics doesn't appear before making some changes or going into insert mode. (I am not 100% which events triggers this). However, it is possible to retrieve them as often as you would like with something like this:
+Currently, the diagnostics are a bit of a hack, and they might not always update correctly. However, it is possible to retrieve them as often as you would like with something like this:
 
 ```lua
 vim.api.nvim_create_autocmd({ "InsertLeave" }, {
