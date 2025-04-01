@@ -57,7 +57,7 @@ vim.api.nvim_create_user_command("CSFixUsings", function()
         },
     }
 
-    client.request("codeAction/resolve", action, function(err, resolved_action)
+    client:request("codeAction/resolve", action, function(err, resolved_action)
         if err then
             vim.notify("Fix using directives failed", vim.log.levels.ERROR, { title = "Roslyn" })
             return
