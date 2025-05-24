@@ -72,75 +72,51 @@ end, { desc = "Remove unnecessary using directives" })
 ![Image](https://github.com/user-attachments/assets/321bdfd5-e437-4a45-8f8e-5da468163190)
 
 ```lua
- {
-    'seblyng/roslyn.nvim',
-    ---@module 'roslyn.config'
-    ---@type RoslynNvimConfig
-    opts = {
-      config = {
-        capabilities = {
-          textDocument = {
+vim.lsp.config("roslyn", {
+    capabilities = {
+        textDocument = {
             _vs_onAutoInsert = { dynamicRegistration = false },
-          },
         },
-        handlers = {
-          ['textDocument/_vs_onAutoInsert'] = function(err, result, _)
-            if err or not result then
-              return
-            end
-            apply_vs_text_edit(result._vs_textEdit)
-          end,
-        },
-      },
     },
-  },
-```
+    handlers = {
+        ["textDocument/_vs_onAutoInsert"] = function(err, result, _)
+            if err or not result then
+                return
+            end
+            local edit = result._vs_textEdit
 
-```lua
----@class LineRange
----@field line integer
----@field character integer
+            local bufnr = vim.api.nvim_get_current_buf()
+            local start_line = edit.range.start.line
+            local start_char = edit.range.start.character
+            local end_line = edit.range["end"].line
+            local end_char = edit.range["end"].character
 
----@class EditRange
----@field start LineRange
----@field end LineRange
+            local newText = string.gsub(edit.newText, "\r", "")
+            local lines = vim.split(newText, "\n")
 
----@class TextEdit
----@field newText string
----@field range EditRange
+            local placeholder_row = -1
+            local placeholder_col = -1
 
----@param edit TextEdit
-local function apply_vs_text_edit(edit)
-  local bufnr = vim.api.nvim_get_current_buf()
-  local start_line = edit.range.start.line
-  local start_char = edit.range.start.character
-  local end_line = edit.range['end'].line
-  local end_char = edit.range['end'].character
+            -- placeholder handling
+            for i, line in ipairs(lines) do
+                local pos = string.find(line, "%$0")
+                if pos then
+                    lines[i] = string.gsub(line, "%$0", "", 1)
+                    placeholder_row = start_line + i - 1
+                    placeholder_col = pos - 1
+                    break
+                end
+            end
 
-  local newText = string.gsub(edit.newText, "\r", "")
-  local lines = vim.split(newText, "\n")
+            vim.api.nvim_buf_set_text(bufnr, start_line, start_char, end_line, end_char, lines)
 
-  local placeholder_row = -1
-  local placeholder_col = -1
-
-  -- placeholder handling
-  for i, line in ipairs(lines) do
-    local pos = string.find(line, '%$0')
-    if pos then
-      lines[i] = string.gsub(line, '%$0', '', 1)
-      placeholder_row = start_line + i - 1
-      placeholder_col = pos - 1
-      break
-    end
-  end
-
-  vim.api.nvim_buf_set_text(bufnr, start_line, start_char, end_line, end_char, lines)
-
-  if placeholder_row ~= -1 and placeholder_col ~= -1 then
-    local win = vim.api.nvim_get_current_win()
-    vim.api.nvim_win_set_cursor(win, { placeholder_row + 1, placeholder_col })
-  end
-end
+            if placeholder_row ~= -1 and placeholder_col ~= -1 then
+                local win = vim.api.nvim_get_current_win()
+                vim.api.nvim_win_set_cursor(win, { placeholder_row + 1, placeholder_col })
+            end
+        end,
+    },
+})
 ```
 
 ```lua
