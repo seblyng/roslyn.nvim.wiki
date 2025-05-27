@@ -107,7 +107,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
           vim.defer_fn(function()
             client:request(
               ---@diagnostic disable-next-line: param-type-mismatch
-              M.method_name,
+              "textDocument/_vs_onAutoInsert",
               params,
               function(err, result, _)
                 if err or not result then
