@@ -4,6 +4,49 @@ I ideally want this plugin to be pretty minimal, and mostly just a wrapper to st
 
 This will be a wiki with some tips and tricks that I will probably update if there is some requests that I don't want to add to this plugin, but instead think the users can add to their config if they want this
 
+## Dotnet restore progress notifications
+
+As part of a handler that is implemented in this plugin, the roslyn server will try to restore projects that needs restoring. By default, there are no notifications for this displayed. The reason for this is that there are currently no good way to display progress notifications in neovim. Instead, there are two autocmds fired for each progress event, and also for when it is finished. This can be utilized to integrate with [fidget.nvim](https://github.com/j-hui/fidget.nvim) for example to show progress notifications.
+
+```lua
+local handles = {}
+
+vim.api.nvim_create_autocmd("User", {
+    pattern = "RoslynRestoreProgress",
+    callback = function(ev)
+        local token = ev.data.params[1]
+        local handle = handles[token]
+        if handle then
+            handle:report({
+                title = ev.data.params[2].state,
+                message = ev.data.params[2].message,
+            })
+        else
+            handles[token] = require("fidget.progress").handle.create({
+                title = ev.data.params[2].state,
+                message = ev.data.params[2].message,
+                lsp_client = {
+                    name = "roslyn",
+                },
+            })
+        end
+    end,
+})
+
+vim.api.nvim_create_autocmd("User", {
+    pattern = "RoslynRestoreResult",
+    callback = function(ev)
+        local handle = handles[ev.data.token]
+        handles[ev.data.token] = nil
+
+        if handle then
+            handle.message = ev.data.err and ev.data.err.message or "Restore completed"
+            handle:finish()
+        end
+    end,
+})
+```
+
 ## Diagnostic refresh
 
 Currently, the diagnostics are a bit of a hack, and they might not always update correctly. However, it is possible to retrieve them as often as you would like with something like this:
