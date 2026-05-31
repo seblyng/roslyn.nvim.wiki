@@ -127,3 +127,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 ```
+
+## Unity
+
+If you are unsure about how to use unity with neovim, you can try to check out this https://github.com/walcht/neovim-unity which is a very detailed documentation on how to do it.
