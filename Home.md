@@ -134,8 +134,6 @@ If you are unsure about how to use unity with neovim, you can try to check out t
 
 ## Session persistence of source generated files
 
-## Session restore and source generated files
-
 When using plugins to restore session there might be an issue when buffer with
 source generated content will be left open. Since those buffer are temporary by
 design, roslyn will try to fetch content of it on session restore, which will cause
