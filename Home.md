@@ -131,3 +131,31 @@ vim.api.nvim_create_autocmd("LspAttach", {
 ## Unity
 
 If you are unsure about how to use unity with neovim, you can try to check out this https://github.com/walcht/neovim-unity which is a very detailed documentation on how to do it.
+
+## Session persistence of source generated files
+
+## Session restore and source generated files
+
+When using plugins to restore session there might be an issue when buffer with
+source generated content will be left open. Since those buffer are temporary by
+design, roslyn will try to fetch content of it on session restore, which will cause
+an error since id of document representing source generated content will be different.
+
+To prevent such error it's good idea to omit saving such buffers into session state
+so neovim will not try to reopen them.
+
+### `persistence.nvim`
+
+```lua
+vim.api.nvim_create_autocmd("User", {
+   pattern = "PersistenceSavePre",
+   callback = function()
+     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+       local name = vim.api.nvim_buf_get_name(buf)
+       if name:match("roslyn%-source%-generated://") then
+         vim.api.nvim_buf_delete(buf, { force = true })
+       end
+     end
+   end,
+ })
+```
